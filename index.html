@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДАЧА - Мир страсти</title>
+    <style>
+        :root {
+            --primary: #7838fb;
+            --bg: #f3f3f6;
+            --white: #ffffff;
+            --text: #23232e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            color: var(--text);
+        }
+
+        /* Шапка сайта */
+        header {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area b {
+            color: var(--primary);
+            font-size: 24px;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .logo-area span {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .admin-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* Сетка анкет */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 0 15px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card-img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .card-content { padding: 15px; }
+
+        .card-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        input, textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .save-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .close-btn {
+            background: #eee;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .edit-block {
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-area">
+        <b>ДАЧА</b>
+        <span>окунись в прекрасный мир секса</span>
+    </div>
+    <button class="admin-btn" onclick="openLogin()">Личный кабинет</button>
+</header>
+
+<div class="container" id="profile-grid">
+    </div>
+
+<div id="login-modal" class="modal">
+    <div class="modal-content">
+        <h3>Вход для владельца</h3>
+        <input type="text" id="login" placeholder="Логин">
+        <input type="password" id="pass" placeholder="Пароль">
+        <button class="save-btn" onclick="checkAuth()">Войти</button>
+        <button class="save-btn close-btn" onclick="closeModals()">Отмена</button>
+    </div>
+</div>
+
+<div id="admin-modal" class="modal">
+    <div class="modal-content">
+        <h3>Управление анкетами</h3>
+        <div id="editor-container"></div>
+        <button class="save-btn" onclick="saveData()">Сохранить все данные</button>
+        <button class="save-btn close-btn" onclick="closeModals()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    // Начальные данные с вашими прямыми ссылками
+    const initialProfiles = [
+        {
+            name: "Кирилл", age: "21",
+            img: "https://i.ibb.co/3y9tr0cr/IMG-5168.jpg",
+            desc: "Страстный доминантный папочка дачи. Всегда готов остудить ваше траханье и стать вашим повелителем ночи. Поможет вам понять ваши возможности и глубину вашего горла."
+        },
+        {
+            name: "Поля", age: "",
+            img: "https://i.ibb.co/C33Qn0RY/IMG-5165.jpg",
+            desc: "Прекрасная пошлая малышка, которая покорится вам, отдаваясь пылким чувствам. Будет казаться невинной, но в постели вас ждет буря страсти. Свирепа и накинется на вас, словно дикая кошка на добычу и на десерт поглотит все ваши печали."
+        },
+        {
+            name: "Алина", age: "",
+            img: "https://i.ibb.co/QjvtjcfY/IMG-5163.jpg",
+            desc: "Актриса ПХ, наша гордость с великолепной большой душой и грудью. Сможет вас развлечь интеллектуальной беседой во время любовного процесса. Получает удовольствие от петтинга и легких шлепков."
+        },
+        {
+            name: "Арина", age: "",
+            img: "https://i.ibb.co/s7SzrcK/IMG-5167.jpg",
+            desc: "Прекрасная девочка, способная вас удивить своим глубоким горлом. Её главный козырь это ее техника самых сложных минетов, которые вы никогда не забудете. Напоследок научит вас делать слаймы и оставит незабываемый след губ на вашем достоинстве."
+        }
+    ];
+
+    // Загрузка данных
+    let profiles = JSON.parse(localStorage.getItem('dacha_data')) || initialProfiles;
+
+    function render() {
+        const grid = document.getElementById('profile-grid');
+        grid.innerHTML = '';
+        profiles.forEach(p => {
+            grid.innerHTML += `
+                <div class="card">
+                    <img src="${p.img}" class="card-img">
+                    <div class="card-content">
+                        <div class="card-header">${p.name}${p.age ? ', ' + p.age : ''}</div>
+                        <div class="card-desc">${p.desc}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function openLogin() { document.getElementById('login-modal').style.display = 'flex'; }
+    function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+    function checkAuth() {
+        if(document.getElementById('login').value === '11' && document.getElementById('pass').value === '11') {
+            closeModals();
+            showEditor();
+        } else {
+            alert('Неверный логин или пароль');
+        }
+    }
+
+    function showEditor() {
+        const container = document.getElementById('editor-container');
+        container.innerHTML = '';
+        profiles.forEach((p, i) => {
+            container.innerHTML += `
+                <div class="edit-block">
+                    <strong>Анкета: ${p.name}</strong>
+                    <input type="text" id="n-${i}" value="${p.name}" placeholder="Имя">
+                    <input type="text" id="a-${i}" value="${p.age}" placeholder="Возраст">
+                    <input type="text" id="im-${i}" value="${p.img}" placeholder="Ссылка на фото">
+                    <textarea id="d-${i}" rows="3">${p.desc}</textarea>
+                </div>
+            `;
+        });
+        document.getElementById('admin-modal').style.display = 'flex';
+    }
+
+    function saveData() {
+        profiles.forEach((p, i) => {
+            p.name = document.getElementById(`n-${i}`).value;
+            p.age = document.getElementById(`a-${i}`).value;
+            p.img = document.getElementById(`im-${i}`).value;
+            p.desc = document.getElementById(`d-${i}`).value;
+        });
+        localStorage.setItem('dacha_data', JSON.stringify(profiles));
+        render();
+        closeModals();
+        alert('Данные обновлены!');
+    }
+
+    render();
+</script>
+</body>
+</html>
